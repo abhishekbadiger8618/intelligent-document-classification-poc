@@ -1,4 +1,4 @@
-"""Generate a clean, 10-slide widescreen PowerPoint deck for the AI Internship presentation.
+"""Generate a simple, easy-to-explain 10-slide widescreen PowerPoint deck.
 
 Follows the Mandatory Guidelines for Internship Presentation:
 - Slide 1: Internship Title, USN, Student Name, Organization Name, & Guide Name
@@ -7,7 +7,7 @@ Follows the Mandatory Guidelines for Internship Presentation:
 - Slide 4-5: System Architecture / Workflow / Tools & Technologies Used
 - Slide 6-7: Tasks Executed, Modules Developed, & Key Contributions
 - Slide 8-9: Results, Testing, & Performance Outcomes
-- Slide 10: Key Learnings, Challenges Faced, & Conclusion
+- Slide 10: Key Learnings & Challenges Faced (simple wrap-up, no conclusion box)
 """
 
 from __future__ import annotations
@@ -22,18 +22,17 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
-# Visual Identity: Navy + Emerald Teal + Warm Amber (matching Alpha Innovation POC)
-NAVY = RGBColor(15, 23, 42)        # #0F172A
-SLATE = RGBColor(51, 65, 85)       # #334155
-MUTED = RGBColor(100, 116, 139)    # #64748B
-BG_LIGHT = RGBColor(244, 246, 249) # #F4F6F9
+NAVY = RGBColor(15, 23, 42)
+SLATE = RGBColor(51, 65, 85)
+MUTED = RGBColor(100, 116, 139)
+BG_LIGHT = RGBColor(244, 246, 249)
 WHITE = RGBColor(255, 255, 255)
-BORDER = RGBColor(226, 232, 240)   # #E2E8F0
-TEAL = RGBColor(15, 118, 110)      # #0F766E
+BORDER = RGBColor(226, 232, 240)
+TEAL = RGBColor(15, 118, 110)
 TEAL_SOFT = RGBColor(230, 247, 244)
-AMBER = RGBColor(217, 119, 6)      # #D97706
+AMBER = RGBColor(217, 119, 6)
 AMBER_SOFT = RGBColor(254, 243, 199)
-GREEN = RGBColor(21, 128, 61)      # #15803D
+GREEN = RGBColor(21, 128, 61)
 GREEN_SOFT = RGBColor(220, 252, 231)
 
 FONT_HEAD = "Segoe UI"
@@ -44,55 +43,49 @@ SLIDE_H = Inches(7.5)
 
 
 def set_bg(slide, color: RGBColor) -> None:
-    bg = slide.background
-    fill = bg.fill
+    fill = slide.background.fill
     fill.solid()
     fill.fore_color.rgb = color
 
 
 def add_header(slide, title: str, subtitle: str, slide_num: int) -> None:
     set_bg(slide, BG_LIGHT)
-    # Top thin accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), SLIDE_W, Inches(0.08))
     bar.fill.solid()
     bar.fill.fore_color.rgb = TEAL
     bar.line.fill.background()
 
-    # Title
-    tb = slide.shapes.add_textbox(Inches(0.65), Inches(0.28), Inches(11.2), Inches(0.55))
+    tb = slide.shapes.add_textbox(Inches(0.65), Inches(0.28), Inches(11.5), Inches(0.55))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
     p = tf.paragraphs[0]
     p.text = title
     p.font.name = FONT_HEAD
-    p.font.size = Pt(24)
+    p.font.size = Pt(25)
     p.font.bold = True
     p.font.color.rgb = NAVY
 
-    # Subtitle
-    sb = slide.shapes.add_textbox(Inches(0.65), Inches(0.84), Inches(11.2), Inches(0.35))
+    sb = slide.shapes.add_textbox(Inches(0.65), Inches(0.84), Inches(11.5), Inches(0.35))
     stf = sb.text_frame
     stf.word_wrap = True
     stf.margin_left = stf.margin_top = stf.margin_right = stf.margin_bottom = 0
     sp = stf.paragraphs[0]
     sp.text = subtitle
     sp.font.name = FONT_BODY
-    sp.font.size = Pt(13)
+    sp.font.size = Pt(13.5)
     sp.font.color.rgb = MUTED
 
-    # Divider line
-    line = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(1.22), Inches(12.03), Inches(0.02))
+    line = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(1.24), Inches(12.03), Inches(0.02))
     line.fill.solid()
     line.fill.fore_color.rgb = BORDER
     line.line.fill.background()
 
-    # Footer
     ft = slide.shapes.add_textbox(Inches(0.65), Inches(7.05), Inches(10.0), Inches(0.3))
     ftf = ft.text_frame
     ftf.margin_left = ftf.margin_top = ftf.margin_right = ftf.margin_bottom = 0
     fp = ftf.paragraphs[0]
-    fp.text = "Alpha Innovation Private Limited  |  Intelligent Document Classification System (Educational Prototype)"
+    fp.text = "Alpha Innovation Private Limited  |  Intelligent Document Classification System"
     fp.font.name = FONT_BODY
     fp.font.size = Pt(10)
     fp.font.color.rgb = MUTED
@@ -131,7 +124,7 @@ def add_card(
 
     if accent_color is not None:
         strip = slide.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(left), Inches(top + 0.12), Inches(0.07), Inches(height - 0.24)
+            MSO_SHAPE.RECTANGLE, Inches(left), Inches(top + 0.14), Inches(0.07), Inches(height - 0.28)
         )
         strip.fill.solid()
         strip.fill.fore_color.rgb = accent_color
@@ -139,7 +132,7 @@ def add_card(
 
     if title:
         tb = slide.shapes.add_textbox(
-            Inches(left + 0.22), Inches(top + 0.14), Inches(width - 0.36), Inches(0.4)
+            Inches(left + 0.24), Inches(top + 0.16), Inches(width - 0.38), Inches(0.42)
         )
         tf = tb.text_frame
         tf.word_wrap = True
@@ -147,7 +140,7 @@ def add_card(
         p = tf.paragraphs[0]
         p.text = title
         p.font.name = FONT_HEAD
-        p.font.size = Pt(14.5)
+        p.font.size = Pt(15.5)
         p.font.bold = True
         p.font.color.rgb = NAVY
     return card
@@ -160,8 +153,8 @@ def add_bullets(
     width: float,
     height: float,
     items: list[tuple[str, str] | str],
-    font_size: int = 13,
-    space_after: int = 7,
+    font_size: int = 14,
+    space_after: int = 10,
     text_color: RGBColor = SLATE,
 ) -> None:
     tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
@@ -175,7 +168,7 @@ def add_bullets(
         if isinstance(item, tuple):
             lead, body = item
             r1 = p.add_run()
-            r1.text = f"▪  {lead}: "
+            r1.text = f"•  {lead}: "
             r1.font.name = FONT_BODY
             r1.font.size = Pt(font_size)
             r1.font.bold = True
@@ -187,15 +180,14 @@ def add_bullets(
             r2.font.color.rgb = text_color
         else:
             r = p.add_run()
-            r.text = f"▪  {item}"
+            r.text = f"•  {item}"
             r.font.name = FONT_BODY
             r.font.size = Pt(font_size)
             r.font.color.rgb = text_color
 
 
 def set_notes(slide, text: str) -> None:
-    notes_slide = slide.notes_slide
-    notes_slide.notes_text_frame.text = text
+    slide.notes_slide.notes_text_frame.text = text
 
 
 def build_deck(output_path: Path) -> None:
@@ -210,7 +202,6 @@ def build_deck(output_path: Path) -> None:
     s1 = prs.slides.add_slide(blank)
     set_bg(s1, NAVY)
 
-    # Left decorative accent bars
     b1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.18), SLIDE_H)
     b1.fill.solid()
     b1.fill.fore_color.rgb = TEAL
@@ -221,7 +212,6 @@ def build_deck(output_path: Path) -> None:
     b2.fill.fore_color.rgb = AMBER
     b2.line.fill.background()
 
-    # University / Milestone pill
     pill = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.9), Inches(0.75), Inches(5.3), Inches(0.42))
     pill.adjustments[0] = 0.5
     pill.fill.solid()
@@ -237,7 +227,6 @@ def build_deck(output_path: Path) -> None:
     pp.font.bold = True
     pp.font.color.rgb = RGBColor(94, 234, 212)
 
-    # Main Title
     tbox = s1.shapes.add_textbox(Inches(0.9), Inches(1.45), Inches(11.5), Inches(1.5))
     ttf = tbox.text_frame
     ttf.word_wrap = True
@@ -248,22 +237,20 @@ def build_deck(output_path: Path) -> None:
     tp.font.bold = True
     tp.font.color.rgb = WHITE
 
-    # Project Subtitle
-    sub = s1.shapes.add_textbox(Inches(0.9), Inches(3.25), Inches(11.2), Inches(0.8))
+    sub = s1.shapes.add_textbox(Inches(0.9), Inches(3.25), Inches(11.2), Inches(0.7))
     stf = sub.text_frame
     stf.word_wrap = True
     sp = stf.paragraphs[0]
-    sp.text = "Project: Intelligent Document Classification System (Educational Prototype)"
+    sp.text = "Project: Intelligent Document Classification System"
     sp.font.name = FONT_BODY
-    sp.font.size = Pt(19)
+    sp.font.size = Pt(20)
     sp.font.color.rgb = RGBColor(251, 191, 36)
 
-    # Info cards grid at bottom
     details = [
-        ("STUDENT & USN", "Abhishek Siddanna Badiger\nReg. No. / USN: 23BTCE103"),
+        ("STUDENT & USN", "Abhishek Siddanna Badiger\nUSN / Reg. No: 23BTCE103"),
         ("ORGANIZATION", "Alpha Innovation Private Limited\nK R Puram, Bengaluru (Onsite)"),
         ("EXTERNAL GUIDE", "Nosina Moses\nHead of Operations"),
-        ("INTERNSHIP PERIOD", "1 Sep 2026 – 1 Mar 2027\n(3-Month Progress Review)"),
+        ("DURATION", "1 Sep 2026 – 1 Mar 2027\n(First 3 Months Review)"),
     ]
     for i, (lbl, val) in enumerate(details):
         x = 0.9 + i * 2.95
@@ -286,14 +273,14 @@ def build_deck(output_path: Path) -> None:
         p2 = tf.add_paragraph()
         p2.text = val
         p2.font.name = FONT_BODY
-        p2.font.size = Pt(13)
+        p2.font.size = Pt(13.5)
         p2.font.color.rgb = WHITE
 
     set_notes(
         s1,
-        "Good morning respected panel members. I am Abhishek Siddanna Badiger (USN: 23BTCE103) from B.Tech CSE, Garden City University. "
-        "Today I am presenting my 3-month progress report on my Artificial Intelligence internship at Alpha Innovation Private Limited, "
-        "under the guidance of Mr. Nosina Moses, Head of Operations, focusing on the Intelligent Document Classification System prototype.",
+        "Good morning everyone. I am Abhishek Siddanna Badiger, USN 23BTCE103, from Garden City University. "
+        "I am presenting my AI internship work at Alpha Innovation Private Limited under my mentor Mr. Nosina Moses. "
+        "My project is an Intelligent Document Classification System.",
     )
 
     # ------------------------------------------------------------------
@@ -302,52 +289,51 @@ def build_deck(output_path: Path) -> None:
     s2 = prs.slides.add_slide(blank)
     add_header(
         s2,
-        "Organization Profile & Role Overview",
-        "Host organization details, internship domain, and project-based training structure",
+        "Organization Profile & My Role",
+        "About Alpha Innovation Private Limited and my internship responsibilities",
         2,
     )
 
-    add_card(s2, 0.65, 1.5, 5.8, 5.2, "Alpha Innovation Private Limited", WHITE, TEAL)
+    add_card(s2, 0.65, 1.55, 5.8, 5.0, "Company Profile", WHITE, TEAL)
     add_bullets(
         s2,
-        0.92,
-        2.15,
-        5.25,
-        4.3,
+        0.95,
+        2.25,
+        5.2,
+        4.0,
         [
-            ("Company", "Alpha Innovation Private Limited (www.alphainnovation.in)"),
-            ("Office Address", "Featherlite Evoma, K R Puram, 14 Old Madras Road, Bengaluru – 560049"),
-            ("Mentor & Signatory", "Nosina Moses, Head of Operations"),
-            ("Core AI Practices", "Project-based learning, evidence-driven model comparison, and strict ethical AI & data privacy"),
-            ("Duration & Mode", "6 Months Onsite (1 Sep 2026 – 1 Mar 2027); current report covers Months 1–3"),
+            ("Company", "Alpha Innovation Private Limited"),
+            ("Website", "www.alphainnovation.in"),
+            ("Location", "K R Puram, Old Madras Road, Bengaluru"),
+            ("Mentor", "Nosina Moses (Head of Operations)"),
+            ("Duration", "6 Months Onsite (Sep 2026 – Mar 2027)"),
         ],
-        font_size=13.5,
-        space_after=12,
+        font_size=14.5,
+        space_after=15,
     )
 
-    add_card(s2, 6.8, 1.5, 5.88, 5.2, "Intern Role & Department Focus", WHITE, AMBER)
+    add_card(s2, 6.8, 1.55, 5.88, 5.0, "My Role & Department", WHITE, AMBER)
     add_bullets(
         s2,
-        7.07,
-        2.15,
-        5.35,
-        4.3,
+        7.1,
+        2.25,
+        5.3,
+        4.0,
         [
-            ("Domain", "Artificial Intelligence & Natural Language Processing (NLP)"),
-            ("Primary Assignment", "Build an end-to-end Intelligent Document Classification prototype"),
-            ("Responsibilities", "Dataset preparation, text cleaning, TF-IDF feature engineering, model training, evaluation & unit testing"),
-            ("Documentation", "Maintain reproducible experiment logs (seed=42) and code under version control for mentor review"),
-            ("Ethical Scope", "Educational prototype using only public/synthetic datasets; no confidential or personal data"),
+            ("Department", "Artificial Intelligence & Machine Learning"),
+            ("Main Project", "Build an automatic document sorting prototype"),
+            ("Daily Work", "Clean text data, train ML models, test accuracy"),
+            ("Data Rule", "Use only public or sample data (no private data)"),
+            ("Scope", "Educational prototype for the first 3 months"),
         ],
-        font_size=13.5,
-        space_after=12,
+        font_size=14.5,
+        space_after=15,
     )
 
     set_notes(
         s2,
-        "I am doing my 6-month onsite internship at Alpha Innovation Private Limited in Bengaluru, mentored by Head of Operations Nosina Moses. "
-        "My role is in the AI/ML domain, following a guided project-based workflow: preparing datasets, building NLP preprocessing pipelines, "
-        "evaluating multiple classifiers objectively, and maintaining clean documentation and tests.",
+        "I am doing a 6-month onsite AI internship at Alpha Innovation Private Limited in Bengaluru, guided by Nosina Moses. "
+        "My job is to build an educational prototype that cleans text, trains ML models, and checks accuracy using safe sample data.",
     )
 
     # ------------------------------------------------------------------
@@ -356,52 +342,48 @@ def build_deck(output_path: Path) -> None:
     s3 = prs.slides.add_slide(blank)
     add_header(
         s3,
-        "Problem Statement & Internship Objectives",
-        "Why automated document classification matters and what this prototype aims to achieve",
+        "Problem Statement & Objectives",
+        "Why we need automatic document sorting and what we set out to build",
         3,
     )
 
-    # Problem Banner
-    add_card(s3, 0.65, 1.48, 12.03, 1.5, "Problem Statement", TEAL_SOFT, TEAL, TEAL)
-    pb = s3.shapes.add_textbox(Inches(0.92), Inches(2.02), Inches(11.5), Inches(0.85))
+    add_card(s3, 0.65, 1.5, 12.03, 1.45, "The Problem", TEAL_SOFT, TEAL, TEAL)
+    pb = s3.shapes.add_textbox(Inches(0.95), Inches(2.05), Inches(11.4), Inches(0.75))
     ptf = pb.text_frame
     ptf.word_wrap = True
     ptf.margin_left = ptf.margin_top = ptf.margin_right = ptf.margin_bottom = 0
     pp = ptf.paragraphs[0]
     pp.text = (
-        "Organizations receive large volumes of text documents (emails, invoices, resumes, legal contracts, support tickets). "
-        "Manual sorting is slow, inconsistent, and hard to scale. This project builds an AI system that automatically routes "
-        "documents into predefined categories based on their text content."
+        "Companies get hundreds of invoices, resumes, legal contracts, and support tickets every day. "
+        "Sorting them by hand is slow and causes mistakes. Our system reads the text and sorts each document automatically."
     )
     pp.font.name = FONT_BODY
-    pp.font.size = Pt(14)
+    pp.font.size = Pt(15)
     pp.font.color.rgb = NAVY
 
-    # 4 Objective Cards (2x2)
     objectives = [
-        ("1. AI, ML & NLP Foundations", "Understand supervised machine learning concepts and how machines clean, interpret, and vectorize human text.", TEAL),
-        ("2. Data Cleaning & Features", "Apply lowercasing, URL/digit removal, stop-word filtering, stemming, and TF-IDF / Bag-of-Words feature extraction.", AMBER),
-        ("3. Multi-Model Classification", "Train and compare 4 distinct algorithms (Naive Bayes, Logistic Regression, Linear SVM, Random Forest) on a 75/25 split.", TEAL),
-        ("4. Evaluation & Ethics", "Measure Accuracy, Precision, Recall & F1-Score, optimize with GridSearchCV, and enforce authorized-data ethics.", AMBER),
+        ("1. Learn AI & NLP Basics", "Understand how computers read, clean, and understand text documents.", TEAL),
+        ("2. Clean & Prepare Text", "Remove junk (links, numbers, symbols) and turn words into numbers (TF-IDF).", AMBER),
+        ("3. Train & Compare Models", "Test 4 ML models on the same data to see which one works best.", TEAL),
+        ("4. Test & Demo Properly", "Check scores with unit tests and build a simple web demo.", AMBER),
     ]
     positions = [(0.65, 3.25), (6.8, 3.25), (0.65, 5.05), (6.8, 5.05)]
     for (title, desc, col), (x, y) in zip(objectives, positions):
         add_card(s3, x, y, 5.88, 1.55, title, WHITE, col)
-        tb = s3.shapes.add_textbox(Inches(x + 0.22), Inches(y + 0.58), Inches(5.45), Inches(0.85))
+        tb = s3.shapes.add_textbox(Inches(x + 0.24), Inches(y + 0.62), Inches(5.4), Inches(0.8))
         tf = tb.text_frame
         tf.word_wrap = True
         tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
         p = tf.paragraphs[0]
         p.text = desc
         p.font.name = FONT_BODY
-        p.font.size = Pt(13)
+        p.font.size = Pt(14)
         p.font.color.rgb = SLATE
 
     set_notes(
         s3,
-        "The core problem is manual document sorting—invoices, resumes, legal contracts, and support tickets pile up quickly and get misrouted. "
-        "Our objective is to build an automated NLP pipeline that cleans raw text, turns words into numbers via TF-IDF, compares four ML models "
-        "using standard metrics, and follows ethical data practices.",
+        "Sorting documents manually takes too much time. Our goal is simple: clean the text, convert words into numbers, "
+        "test 4 machine learning models, and build an easy-to-use demo.",
     )
 
     # ------------------------------------------------------------------
@@ -410,20 +392,20 @@ def build_deck(output_path: Path) -> None:
     s4 = prs.slides.add_slide(blank)
     add_header(
         s4,
-        "System Architecture & Classification Workflow",
-        "End-to-end 8-stage supervised text classification pipeline (Figure 2.1 & Table 2.2)",
+        "How It Works (8-Step Workflow)",
+        "Simple step-by-step path from raw document to predicted category",
         4,
     )
 
     steps = [
-        ("1", "Data Collection", "Load CSV, folder tree, or smoke dataset"),
-        ("2", "Text Cleaning", "Lowercase; strip URLs, digits & symbols"),
-        ("3", "Tokenization", "Remove stop words; light rule stemming"),
-        ("4", "Feature Extraction", "TF-IDF / BoW vectors + n-grams"),
-        ("5", "Train / Test Split", "Stratified 75% train / 25% test (seed 42)"),
-        ("6", "Model Training", "Fit NB, Logistic Reg., Linear SVM & RF"),
-        ("7", "Evaluation", "Accuracy, Precision, Recall & F1-Score"),
-        ("8", "Optimization", "3-Fold GridSearchCV & error analysis"),
+        ("1", "Load Data", "Read CSV, folders, or sample texts"),
+        ("2", "Clean Text", "Lowercase; remove URLs & numbers"),
+        ("3", "Split Words", "Remove common words like 'the', 'is'"),
+        ("4", "Make Numbers", "Convert words to TF-IDF scores"),
+        ("5", "Split Data", "75% for training, 25% for testing"),
+        ("6", "Train Models", "Train 4 ML classifiers"),
+        ("7", "Check Scores", "Measure Accuracy, Precision, Recall, F1"),
+        ("8", "Tune Settings", "Find best settings with 3-fold CV"),
     ]
 
     for idx, (num, title, desc) in enumerate(steps):
@@ -453,7 +435,7 @@ def build_deck(output_path: Path) -> None:
         p = tf.paragraphs[0]
         p.text = title
         p.font.name = FONT_HEAD
-        p.font.size = Pt(13.5)
+        p.font.size = Pt(14)
         p.font.bold = True
         p.font.color.rgb = NAVY
 
@@ -464,10 +446,9 @@ def build_deck(output_path: Path) -> None:
         dp = dtf.paragraphs[0]
         dp.text = desc
         dp.font.name = FONT_BODY
-        dp.font.size = Pt(12)
+        dp.font.size = Pt(12.5)
         dp.font.color.rgb = SLATE
 
-        # Arrow between boxes in same row
         if col < 3:
             ar = s4.shapes.add_textbox(Inches(x + 2.76), Inches(y + 0.55), Inches(0.32), Inches(0.4))
             atf = ar.text_frame
@@ -478,26 +459,24 @@ def build_deck(output_path: Path) -> None:
             ap.font.bold = True
             ap.font.color.rgb = MUTED
 
-    # Key Architecture Note
-    add_card(s4, 0.65, 5.65, 12.03, 1.05, "Why Unified scikit-learn Pipeline?", TEAL_SOFT, TEAL, TEAL)
-    nt = s4.shapes.add_textbox(Inches(0.92), Inches(6.14), Inches(11.5), Inches(0.45))
+    add_card(s4, 0.65, 5.65, 12.03, 1.0, "One Combined Pipeline", TEAL_SOFT, TEAL, TEAL)
+    nt = s4.shapes.add_textbox(Inches(0.95), Inches(6.14), Inches(11.4), Inches(0.4))
     ntf = nt.text_frame
     ntf.word_wrap = True
     ntf.margin_left = ntf.margin_top = ntf.margin_right = ntf.margin_bottom = 0
     np_ = ntf.paragraphs[0]
     np_.text = (
-        "Wrapping TfidfVectorizer(tokenizer=tokenize) and the classifier in one Pipeline prevents data leakage "
-        "and guarantees identical preprocessing during training, joblib saving, and live prediction."
+        "We pack the text cleaner and the ML model together in one scikit-learn Pipeline so training and live prediction "
+        "always follow the exact same rules."
     )
     np_.font.name = FONT_BODY
-    np_.font.size = Pt(12.5)
+    np_.font.size = Pt(13)
     np_.font.color.rgb = NAVY
 
     set_notes(
         s4,
-        "This diagram shows our complete 8-stage pipeline. First, raw documents are loaded, cleaned, tokenized, and converted to TF-IDF vectors. "
-        "Next, we do a stratified 75/25 split with fixed seed 42, train 4 models, evaluate with Precision/Recall/F1, and tune parameters with GridSearchCV. "
-        "Crucially, wrapping vectorizer and model in one scikit-learn Pipeline ensures training and live prediction apply the exact same cleaning.",
+        "These 8 simple steps show how a document gets sorted: load the text, clean it, remove filler words, turn words into TF-IDF numbers, "
+        "split 75% for training and 25% for testing, train 4 models, check accuracy, and tune settings. Putting cleaning and model in one Pipeline keeps everything consistent.",
     )
 
     # ------------------------------------------------------------------
@@ -507,17 +486,17 @@ def build_deck(output_path: Path) -> None:
     add_header(
         s5,
         "Tools & Technologies Used",
-        "Core Python ML stack from the report plus interactive POC web demonstration layer",
+        "Simple, industry-standard Python tools used to build and run the project",
         5,
     )
 
     tools = [
-        ("Python 3", "Core Language", "Implements preprocessing, dataset loaders, evaluation metrics, CLI, and automated unit tests."),
-        ("NLTK & Regex", "NLP Preprocessing", "Handles text cleaning, English stop-word filtering, tokenization, and rule-based stemming."),
-        ("scikit-learn", "ML & Vectorization", "Provides TF-IDF / Bag-of-Words, NB, LR, Linear SVM, Random Forest, Pipeline, and GridSearchCV."),
-        ("pandas & NumPy", "Data Handling", "Loads CSV datasets cleanly and performs fast array/probability calculations."),
-        ("joblib & unittest", "Reliability", "Serializes trained pipelines to disk (.joblib) and runs 8 automated unit tests."),
-        ("Flask & Batch (.bat)", "POC Demo Layer", "Wraps the trained model in an auto-loading web dashboard launched via start_dev_server.bat."),
+        ("Python 3", "Main Language", "Runs the entire project, CLI commands, and automated tests."),
+        ("NLTK & Regex", "Text Cleaning", "Removes links, punctuation, numbers, and common stop words."),
+        ("scikit-learn", "Machine Learning", "Builds TF-IDF vectors, trains all 4 models, and computes scores."),
+        ("pandas & NumPy", "Data Tables", "Loads CSV files and handles numeric arrays quickly."),
+        ("pypdf & joblib", "Files & Saving", "Reads text from uploaded .pdf files and saves trained models."),
+        ("Flask + .bat", "Live Web Demo", "Simple browser UI started with one double-click on start_dev_server.bat."),
     ]
     for i, (name, role, desc) in enumerate(tools):
         row = i // 3
@@ -526,7 +505,7 @@ def build_deck(output_path: Path) -> None:
         y = 1.55 + row * 2.55
         add_card(s5, x, y, 3.82, 2.25, name, WHITE, TEAL if row == 0 else AMBER)
 
-        tag = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x + 0.22), Inches(y + 0.58), Inches(1.8), Inches(0.32))
+        tag = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x + 0.24), Inches(y + 0.62), Inches(1.75), Inches(0.32))
         tag.adjustments[0] = 0.5
         tag.fill.solid()
         tag.fill.fore_color.rgb = TEAL_SOFT if row == 0 else AMBER_SOFT
@@ -541,21 +520,20 @@ def build_deck(output_path: Path) -> None:
         tp.font.bold = True
         tp.font.color.rgb = TEAL if row == 0 else AMBER
 
-        tb = s5.shapes.add_textbox(Inches(x + 0.22), Inches(y + 1.02), Inches(3.38), Inches(1.05))
+        tb = s5.shapes.add_textbox(Inches(x + 0.24), Inches(y + 1.08), Inches(3.34), Inches(1.0))
         tf = tb.text_frame
         tf.word_wrap = True
         tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
         p = tf.paragraphs[0]
         p.text = desc
         p.font.name = FONT_BODY
-        p.font.size = Pt(12.5)
+        p.font.size = Pt(13)
         p.font.color.rgb = SLATE
 
     set_notes(
         s5,
-        "Slide 5 summarizes our technology stack. The core engine uses Python 3, NLTK, scikit-learn, pandas, NumPy, joblib, and unittest as "
-        "documented in Table 2.1 of the report. As an added practical extension for demonstration, I wrapped the model in a Flask web dashboard "
-        "with a one-click Windows .bat launcher.",
+        "We used Python 3 along with NLTK for cleaning text, scikit-learn for machine learning, pandas for CSV files, pypdf to read PDF uploads, "
+        "joblib to save models, and Flask with a .bat file to open the demo in one click.",
     )
 
     # ------------------------------------------------------------------
@@ -564,48 +542,47 @@ def build_deck(output_path: Path) -> None:
     s6 = prs.slides.add_slide(blank)
     add_header(
         s6,
-        "Tasks Executed & 6-Month Internship Roadmap",
-        "Completed progress during Months 1–3 and planned work for Months 4–6 (Table 5.1)",
+        "Work Completed & 6-Month Plan",
+        "Progress in Months 1–3 and upcoming work for Months 4–6",
         6,
     )
 
-    add_card(s6, 0.65, 1.5, 5.85, 5.2, "Completed: Months 1–3 (Sep – Nov 2026)", WHITE, GREEN)
+    add_card(s6, 0.65, 1.55, 5.85, 5.0, "Done So Far: Months 1–3 (Sep – Nov 2026)", WHITE, GREEN)
     add_bullets(
         s6,
-        0.92,
-        2.15,
-        5.3,
-        4.3,
+        0.95,
+        2.25,
+        5.25,
+        4.0,
         [
-            ("Month 1 (Sep 2026)", "Orientation, AI/ML fundamentals, Python for data science, and introduction to NLP."),
-            ("Month 2 (Oct 2026)", "Dataset preparation, text cleaning, tokenization, stop-word removal, stemming, and BoW/TF-IDF extraction."),
-            ("Month 3 (Nov 2026)", "Built doc_classifier.py, trained & compared 4 models, wrote 8 unit tests, and built the Flask POC dashboard."),
+            ("Month 1 (Sep)", "Learned AI/ML basics, Python for data science, and NLP concepts."),
+            ("Month 2 (Oct)", "Prepared datasets, text cleaning, word splitting, and TF-IDF features."),
+            ("Month 3 (Nov)", "Built the classifier, tested 4 models, wrote 8 unit tests, and created the web demo."),
         ],
-        font_size=13.5,
-        space_after=14,
+        font_size=14.5,
+        space_after=18,
     )
 
-    add_card(s6, 6.82, 1.5, 5.85, 5.2, "Planned: Months 4–6 (Dec 2026 – Feb 2027)", WHITE, AMBER)
+    add_card(s6, 6.82, 1.55, 5.85, 5.0, "Next Plan: Months 4–6 (Dec 2026 – Feb 2027)", WHITE, AMBER)
     add_bullets(
         s6,
-        7.09,
-        2.15,
-        5.3,
-        4.3,
+        7.12,
+        2.25,
+        5.25,
+        4.0,
         [
-            ("Month 4 (Dec 2026)", "Model optimization, deeper hyperparameter tuning, and misclassified document error analysis."),
-            ("Month 5 (Jan 2027)", "Validation on larger, balanced multi-source public datasets and experiment logging; explore OCR/transformers."),
-            ("Month 6 (Feb 2027)", "Final end-to-end testing, mentor review, final presentation, and final internship completion report."),
+            ("Month 4 (Dec)", "Improve accuracy, tune model settings, and study misclassified examples."),
+            ("Month 5 (Jan)", "Test on larger real-world public datasets and try OCR / deep learning."),
+            ("Month 6 (Feb)", "Final testing, mentor review, and final internship completion report."),
         ],
-        font_size=13.5,
-        space_after=14,
+        font_size=14.5,
+        space_after=18,
     )
 
     set_notes(
         s6,
-        "Here is our 6-month roadmap from Table 5.1. During the first three months—September through November 2026—I completed AI/NLP "
-        "foundations, text preprocessing, TF-IDF vectorization, 4-model training and evaluation, automated unit tests, and the POC web demo. "
-        "Months 4 to 6 will focus on tuning, larger public datasets, OCR/transformer exploration, and final mentor sign-off.",
+        "In the first 3 months, I learned Python and NLP, prepared the data, trained 4 models, wrote 8 unit tests, and built the web demo. "
+        "In the next 3 months, I will tune the models on larger public datasets, explore OCR for scanned files, and finish the final review.",
     )
 
     # ------------------------------------------------------------------
@@ -614,18 +591,18 @@ def build_deck(output_path: Path) -> None:
     s7 = prs.slides.add_slide(blank)
     add_header(
         s7,
-        "Modules Developed & Key Contributions",
-        "Modular architecture implemented in doc_classifier.py, app.py, and start_dev_server.bat",
+        "Modules Developed",
+        "Key building blocks created in doc_classifier.py and the web app",
         7,
     )
 
     modules = [
-        ("1. Preprocessing Module", "clean_text(), simple_stem(), tokenize() — lowercases, removes URLs/digits/symbols, filters stop words & stems tokens.", TEAL),
-        ("2. Dataset Loaders", "load_folder_dataset(), load_csv_dataset(), sample_dataset() — reads directory trees, CSVs, or smoke-test data.", TEAL),
-        ("3. Feature & Model Pipeline", "build_pipeline() — combines TF-IDF/BoW vectorizer with NB, LR, Linear SVM, or Random Forest.", TEAL),
-        ("4. Evaluation & Tuning", "evaluate(), compare_models(), tune_logistic_regression() — computes P/R/F1, confusion matrices, and 3-fold CV.", AMBER),
-        ("5. Reproducible CLI", "compare, train, predict commands with seed=42 and joblib model persistence across runs.", AMBER),
-        ("6. Auto-Loaded POC Dashboard", "Flask REST API + Web UI + start_dev_server.bat — auto-runs live sample classification, benchmarks & tests.", AMBER),
+        ("1. Text Cleaner", "clean_text() & tokenize() clean raw text and remove filler words.", TEAL),
+        ("2. Data Loaders", "Reads documents from folders, CSV files, or built-in sample data.", TEAL),
+        ("3. PDF Reader", "extract_text_from_pdf() lets users upload .pdf files directly.", TEAL),
+        ("4. Model Trainer", "Trains and compares Naive Bayes, Logistic Regression, SVM & Random Forest.", AMBER),
+        ("5. Command Line Tool", "Supports compare, train, and predict commands with saved models.", AMBER),
+        ("6. One-Click Web App", "Auto-loads a sample prediction, accuracy table, and tests on startup.", AMBER),
     ]
     for i, (m_title, m_desc, m_col) in enumerate(modules):
         row = i // 2
@@ -633,39 +610,37 @@ def build_deck(output_path: Path) -> None:
         x = 0.65 + col * 6.15
         y = 1.5 + row * 1.75
         add_card(s7, x, y, 5.88, 1.52, m_title, WHITE, m_col)
-        tb = s7.shapes.add_textbox(Inches(x + 0.22), Inches(y + 0.56), Inches(5.45), Inches(0.85))
+        tb = s7.shapes.add_textbox(Inches(x + 0.24), Inches(y + 0.6), Inches(5.4), Inches(0.8))
         tf = tb.text_frame
         tf.word_wrap = True
         tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
         p = tf.paragraphs[0]
         p.text = m_desc
         p.font.name = FONT_BODY
-        p.font.size = Pt(12.5)
+        p.font.size = Pt(13.5)
         p.font.color.rgb = SLATE
 
     set_notes(
         s7,
-        "Slide 7 breaks down the exact modules developed. The core Python module doc_classifier.py covers text preprocessing, folder/CSV dataset "
-        "loading, unified TF-IDF pipelines, multi-model evaluation, 3-fold GridSearchCV tuning, and CLI commands. On top of that, I built the "
-        "Flask web dashboard and double-click .bat launcher so evaluators can test everything interactively.",
+        "Here are the 6 main parts I built: text cleaning, data loaders, PDF text extraction, 4-model training and comparison, "
+        "the CLI tool, and the auto-loaded Flask web dashboard.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 8: Results & Performance Outcomes (Native Chart + Analysis)
+    # SLIDE 8: Results & Performance Outcomes
     # ------------------------------------------------------------------
     s8 = prs.slides.add_slide(blank)
     add_header(
         s8,
-        "Results & Model Performance Outcomes",
-        "Benchmark across 4 classifiers on 75%/25% stratified split (seed = 42)",
+        "Results & Model Comparison",
+        "Comparing all 4 algorithms on the same 75% / 25% split",
         8,
     )
 
-    # Left Card: Native PowerPoint Chart (Both series on consistent 0-100% scale)
     add_card(s8, 0.65, 1.5, 6.2, 5.2, None, WHITE, None)
     chart_data = CategoryChartData()
-    chart_data.categories = ["Multinomial NB", "Logistic Reg.", "Linear SVM", "Random Forest"]
-    chart_data.add_series("Held-Out Test F1 (%)", (100.0, 100.0, 100.0, 100.0))
+    chart_data.categories = ["Naive Bayes", "Logistic Reg.", "Linear SVM", "Random Forest"]
+    chart_data.add_series("Test F1 (%)", (100.0, 100.0, 100.0, 100.0))
     chart_data.add_series("3-Fold CV F1 (%)", (100.0, 100.0, 100.0, 98.98))
 
     chart_frame = s8.shapes.add_chart(
@@ -678,12 +653,12 @@ def build_deck(output_path: Path) -> None:
     )
     chart = chart_frame.chart
     chart.has_title = True
-    chart.chart_title.text_frame.text = "Weighted F1-Score (%) — Held-Out Split vs 3-Fold CV"
-    chart.chart_title.text_frame.paragraphs[0].font.size = Pt(12)
+    chart.chart_title.text_frame.text = "F1-Score (%) Across 4 Models — 200-Doc Dataset"
+    chart.chart_title.text_frame.paragraphs[0].font.size = Pt(12.5)
     chart.chart_title.text_frame.paragraphs[0].font.bold = True
     chart.has_legend = True
     chart.legend.position = XL_LEGEND_POSITION.BOTTOM
-    chart.legend.font.size = Pt(10)
+    chart.legend.font.size = Pt(10.5)
     chart.value_axis.minimum_scale = 90.0
     chart.value_axis.maximum_scale = 102.0
 
@@ -696,31 +671,29 @@ def build_deck(output_path: Path) -> None:
     plot.series[1].format.fill.solid()
     plot.series[1].format.fill.fore_color.rgb = AMBER
 
-    # Right Card: Key Findings & Why 4 Models
-    add_card(s8, 7.15, 1.5, 5.53, 5.2, "Key Observations & Honest Reporting", WHITE, TEAL)
+    add_card(s8, 7.15, 1.5, 5.53, 5.2, "What These Results Tell Us", WHITE, TEAL)
     add_bullets(
         s8,
-        7.42,
-        2.15,
-        5.0,
-        4.3,
+        7.45,
+        2.2,
+        4.95,
+        4.2,
         [
-            ("Smoke Test (120 docs)", "4 classes (90 train / 30 test) — all 4 models scored 1.0000, verifying end-to-end pipeline execution."),
-            ("Benchmark CSV (200 docs)", "5 classes (150 train / 50 test) — all 4 models reached 1.0000 test F1; 3-fold GridSearchCV achieved 0.9661 CV F1 (best C=0.1)."),
-            ("Speed Trade-off", "Linear SVM & Naive Bayes ran in ~14.5 ms and Logistic Regression in ~21 ms, vs ~186 ms for Random Forest."),
-            ("Why Compare 4 Models?", "Each represents a different ML family; we choose Logistic Regression for calibrated confidence scores."),
-            ("Important Caveat", "Synthetic/structured test metrics confirm pipeline correctness, not real-world accuracy on noisy unseen documents."),
+            ("Why 4 Models?", "Instead of guessing one model, we test 4 different types and compare scores fairly."),
+            ("High Accuracy", "All 4 models scored 100% on our 120-doc smoke test and 200-doc benchmark split."),
+            ("Speed Difference", "Naive Bayes, SVM & Logistic Regression take ~15–21 ms; Random Forest takes ~186 ms."),
+            ("Why Logistic Regression?", "It is fast and gives clear confidence percentages (e.g., 64% Invoice)."),
+            ("Honest Note", "Sample datasets prove the code works; real-world accuracy needs messy real documents."),
         ],
-        font_size=12.5,
-        space_after=10,
+        font_size=13,
+        space_after=11,
     )
 
     set_notes(
         s8,
-        "Slide 8 presents our evaluation outcomes. Both the 120-document smoke dataset and 200-document benchmark achieved 100% test F1 on the 75/25 split, "
-        "and 3-fold GridSearchCV scored 96.61% CV F1. Notice the execution time difference: linear and Naive Bayes models run in 14 to 21 milliseconds "
-        "compared to 186 milliseconds for Random Forest. As noted in the report, we state honestly that synthetic results verify pipeline logic rather than "
-        "guaranteeing real-world accuracy.",
+        "On this slide, you can see all 4 models compared fairly on the same data. All four scored 100% on the test split, "
+        "and Logistic Regression is great for our demo because it is fast and shows clear confidence percentages. "
+        "We also note honestly that sample scores prove the pipeline works, while real documents will be tested next.",
     )
 
     # ------------------------------------------------------------------
@@ -729,21 +702,20 @@ def build_deck(output_path: Path) -> None:
     s9 = prs.slides.add_slide(blank)
     add_header(
         s9,
-        "Testing, Verification & Live Demonstration",
-        "All 8 automated unit tests (Table 2.4) and CLI smoke test executed and verified locally",
+        "Testing & Live Demo Readiness",
+        "All 8 automated unit tests and PDF/text checks passed locally",
         9,
     )
 
-    # Left: 8-row unit test table
     rows_data = [
-        ("1", "clean_text() removes URL, digits & punctuation", "PASSED"),
-        ("2", "tokenize() removes stop words, keeps content words", "PASSED"),
-        ("3", "sample_dataset(10) generates 40 docs (10/class)", "PASSED"),
-        ("4", "load_folder_dataset() loads two-category temp dir", "PASSED"),
-        ("5", "Train LR, save with joblib, reload & predict 3 classes", "PASSED"),
-        ("6", "evaluate() returns 1.0 for perfect predictions", "PASSED"),
-        ("7", "evaluate() returns 0.5 accuracy for half-correct", "PASSED"),
-        ("8", "compare_models() returns all 4 model results", "PASSED"),
+        ("1", "Text cleaning removes links, digits & symbols", "PASSED"),
+        ("2", "Tokenizer removes stop words & keeps key words", "PASSED"),
+        ("3", "Sample generator makes 40 docs (10 per class)", "PASSED"),
+        ("4", "Folder loader reads 2 categories (a & b)", "PASSED"),
+        ("5", "Save model with joblib, reload & predict 3 classes", "PASSED"),
+        ("6", "Metrics return 1.0 when all predictions are right", "PASSED"),
+        ("7", "Metrics return 0.5 accuracy when half are right", "PASSED"),
+        ("8", "Model comparison returns all 4 models", "PASSED"),
     ]
     tbl_shape = s9.shapes.add_table(9, 3, Inches(0.65), Inches(1.5), Inches(7.75), Inches(5.1))
     tbl = tbl_shape.table
@@ -751,7 +723,7 @@ def build_deck(output_path: Path) -> None:
     tbl.columns[1].width = Inches(5.85)
     tbl.columns[2].width = Inches(1.35)
 
-    headers = ["#", "Automated Unit Test Case (test_doc_classifier.py)", "Local Status"]
+    headers = ["#", "Automated Unit Test Case", "Status"]
     for c_idx, h_text in enumerate(headers):
         cell = tbl.cell(0, c_idx)
         cell.fill.solid()
@@ -760,7 +732,7 @@ def build_deck(output_path: Path) -> None:
         p = cell.text_frame.paragraphs[0]
         p.text = h_text
         p.font.name = FONT_HEAD
-        p.font.size = Pt(11.5)
+        p.font.size = Pt(12)
         p.font.bold = True
         p.font.color.rgb = WHITE
         if c_idx in (0, 2):
@@ -776,117 +748,94 @@ def build_deck(output_path: Path) -> None:
             p = cell.text_frame.paragraphs[0]
             p.text = val
             p.font.name = FONT_BODY
-            p.font.size = Pt(11.5)
+            p.font.size = Pt(12)
             p.font.bold = c_idx == 2
             p.font.color.rgb = GREEN if c_idx == 2 else NAVY
             if c_idx in (0, 2):
                 p.alignment = PP_ALIGN.CENTER
 
-    # Right: Live Proof / Demo Readiness card
-    add_card(s9, 8.65, 1.5, 4.03, 5.1, "Live Verification Proof", WHITE, GREEN)
+    add_card(s9, 8.65, 1.5, 4.03, 5.1, "Ready for Live Demo", WHITE, GREEN)
     add_bullets(
         s9,
-        8.9,
-        2.15,
-        3.55,
-        4.2,
+        8.92,
+        2.2,
+        3.5,
+        4.1,
         [
-            ("Unit Tests", "8 / 8 passed in 0.288s via Python unittest."),
-            ("CLI Smoke Test", "doc_classifier.py compare --sample exited 0."),
-            ("Model Persistence", "Verified cross-process save & predict via joblib."),
-            ("One-Click Demo", "start_dev_server.bat launches Flask on 127.0.0.1:5000 with auto-loaded sample demo & live APIs."),
+            ("8 / 8 Unit Tests", "Passed locally in 0.28s."),
+            ("PDF Upload Tested", "Reads & classifies uploaded .pdf files."),
+            ("1-Click Start", "Double-click start_dev_server.bat."),
+            ("Auto-Loaded UI", "Opens browser with live demo, table & tests ready."),
         ],
-        font_size=12.5,
-        space_after=14,
+        font_size=13.5,
+        space_after=15,
     )
 
     set_notes(
         s9,
-        "Slide 9 shows the local execution evidence requested in the report. All 8 unit tests in test_doc_classifier.py pass locally in under 0.3 seconds, "
-        "the CLI smoke test passes, and our live Flask web interface is ready via start_dev_server.bat for immediate demonstration during Q&A.",
+        "Here are all 8 automated unit tests from our report—every single one passes locally in under a second. "
+        "We also tested PDF file uploads and built start_dev_server.bat so we can open the live dashboard anytime during Q&A.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 10: Key Learnings, Challenges Faced & Conclusion
+    # SLIDE 10: Key Learnings & Challenges Faced (No Conclusion Block)
     # ------------------------------------------------------------------
     s10 = prs.slides.add_slide(blank)
     add_header(
         s10,
-        "Key Learnings, Challenges & Conclusion",
-        "Technical growth, practical engineering challenges overcome, and next steps",
+        "Key Learnings, Challenges & Next Steps",
+        "What I learned during the first 3 months and what comes next",
         10,
     )
 
     cols = [
         (
-            "Key Learnings",
+            "What I Learned",
             TEAL,
             [
-                ("Full NLP Lifecycle", "Built end-to-end flow from noisy text to serialized ML models."),
-                ("Beyond Accuracy", "Learned why Precision, Recall & F1 matter for imbalanced classes."),
-                ("Reproducibility", "Fixed seed=42, stratified splits, and unit tests ensure consistent runs."),
-                ("Ethical AI Practice", "Use only authorized/public data, avoid PII, and report limitations honestly."),
+                ("End-to-End NLP", "How to clean raw text, turn it into numbers, and train ML models."),
+                ("Multiple Metrics", "Why Precision, Recall & F1 matter, not just Accuracy alone."),
+                ("Fair Testing", "Using fixed seeds (42) and unit tests keeps results repeatable."),
+                ("Safe Data Habits", "Never use private data; always report limits honestly."),
             ],
         ),
         (
-            "Challenges & Fixes",
+            "Challenges Solved",
             AMBER,
             [
-                ("Sparse High-Dim Text", "Handled large TF-IDF vocabularies using regularization & n-grams."),
-                ("Train/Predict Drift", "Eliminated mismatch by bundling vectorizer + classifier in one Pipeline."),
-                ("Pickle Serialization", "Resolved __main__ module reference issues for reliable joblib reload."),
-                ("TF-IDF Limitations", "Recognized BoW/TF-IDF ignores word order; requires OCR for scans."),
+                ("Messy Text", "Handled links, numbers & extra spaces with clean_text()."),
+                ("Keeping Steps Same", "Bundled cleaner + model in one Pipeline so training & prediction match."),
+                ("PDF Support", "Added pypdf extraction so users can upload real .pdf files."),
+                ("Easy Demo Setup", "Created start_dev_server.bat for one-click startup."),
             ],
         ),
         (
-            "Future Scope",
+            "Future Improvements",
             NAVY,
             [
-                ("Transformer Models", "Explore BERT / transformer embeddings for deeper context understanding."),
-                ("OCR Integration", "Add OCR preprocessing to classify scanned PDFs and image documents."),
-                ("Larger Real Datasets", "Validate generalization on larger multi-source public benchmarks."),
-                ("API Deployment", "Extend the Flask POC dashboard into a production microservice."),
+                ("Add OCR", "Support scanned image PDFs that do not have selectable text."),
+                ("Try Transformers", "Test deep-learning models (like BERT) for better context."),
+                ("Larger Datasets", "Test on bigger public datasets from different sources."),
+                ("Live Deployment", "Expand the Flask POC into a full web service."),
             ],
         ),
     ]
 
     for idx, (c_title, c_col, c_items) in enumerate(cols):
         x = 0.65 + idx * 4.1
-        add_card(s10, x, 1.5, 3.82, 4.25, c_title, WHITE, c_col)
-        add_bullets(s10, x + 0.22, 2.12, 3.38, 3.5, c_items, font_size=12, space_after=10)
-
-    # Bottom Conclusion Strip
-    add_card(s10, 0.65, 5.95, 12.03, 0.92, None, TEAL_SOFT, TEAL, TEAL)
-    cb = s10.shapes.add_textbox(Inches(0.92), Inches(6.14), Inches(11.5), Inches(0.55))
-    ctf = cb.text_frame
-    ctf.word_wrap = True
-    ctf.margin_left = ctf.margin_top = ctf.margin_right = ctf.margin_bottom = 0
-    cp = ctf.paragraphs[0]
-    r1 = cp.add_run()
-    r1.text = "Conclusion: "
-    r1.font.name = FONT_HEAD
-    r1.font.size = Pt(13)
-    r1.font.bold = True
-    r1.font.color.rgb = TEAL
-    r2 = cp.add_run()
-    r2.text = (
-        "Successfully delivered a verified Intelligent Document Classification POC with 8/8 passing unit tests and a live demo UI; "
-        "internship continues through 1 March 2027. Thank you — ready for live demonstration & Q&A."
-    )
-    r2.font.name = FONT_BODY
-    r2.font.size = Pt(12.5)
-    r2.font.color.rgb = NAVY
+        add_card(s10, x, 1.55, 3.82, 5.05, c_title, WHITE, c_col)
+        add_bullets(s10, x + 0.24, 2.25, 3.34, 4.15, c_items, font_size=13, space_after=14)
 
     set_notes(
         s10,
-        "To conclude, this internship taught me the full NLP pipeline, multi-model evaluation, reproducibility, and ethical AI practices. "
-        "We overcame challenges around sparse TF-IDF features, pipeline consistency, and joblib serialization. Future work includes transformers, "
-        "OCR for scanned documents, and larger public datasets. Thank you—I am ready to demonstrate the live prototype and take questions.",
+        "To wrap up: I learned the full NLP workflow, how to compare models fairly, and how to test safely. "
+        "We solved challenges around messy text, consistent pipelines, PDF uploads, and one-click startup. "
+        "Next steps include adding OCR for scanned PDFs and testing transformer models. Thank you — I am ready for your questions and the live demo.",
     )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(output_path))
-    print(f"Saved 10-slide presentation to {output_path}")
+    print(f"Saved simplified 10-slide presentation to {output_path}")
 
 
 if __name__ == "__main__":
