@@ -8,13 +8,14 @@ for the Alpha Innovation Private Limited AI internship project.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import random
 import re
 import time
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, BinaryIO, Sequence
 
 import joblib
 import numpy as np
@@ -541,6 +542,21 @@ def predict_with_scores(pipeline: Pipeline, text: str) -> dict[str, Any]:
     }
 
 
+def extract_text_from_pdf(source: str | Path | bytes | BinaryIO) -> str:
+    """Extract selectable text from a PDF file path, bytes, or binary stream."""
+    from pypdf import PdfReader
+
+    if isinstance(source, (str, Path)):
+        reader = PdfReader(str(source))
+    elif isinstance(source, (bytes, bytearray)):
+        reader = PdfReader(io.BytesIO(bytes(source)))
+    else:
+        reader = PdfReader(source)
+
+    pages = [(page.extract_text() or "").strip() for page in reader.pages]
+    return "\n".join(p for p in pages if p).strip()
+
+
 def _load_cli_dataset(args: argparse.Namespace) -> tuple[list[str], list[str]]:
     if getattr(args, "sample", False):
         return sample_dataset()
@@ -652,7 +668,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not model_path.exists():
             raise FileNotFoundError(f"Saved model not found: {model_path}")
         pipe: Pipeline = joblib.load(model_path)
-        raw_text = args.text if args.text is not None else Path(args.file).read_text(encoding="utf-8")
+        if args.text is not None:
+            raw_text = args.text
+        else:
+            file_path = Path(args.file)
+            if file_path.suffix.lower() == ".pdf":
+                raw_text = extract_text_from_pdf(file_path)
+            else:
+                raw_text = file_path.read_text(encoding="utf-8", errors="ignore")
         result = predict_with_scores(pipe, raw_text)
         print(json.dumps(result, indent=2))
         return 0

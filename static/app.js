@@ -17,6 +17,28 @@ function $(id) {
   return document.getElementById(id);
 }
 
+function renderPredictionResult(data) {
+  $("predCategory").textContent = data.prediction;
+  $("predConfidence").textContent = `${(data.confidence * 100).toFixed(1)}%`;
+
+  $("scoreBars").innerHTML = Object.entries(data.scores)
+    .map(([cls, score]) => {
+      const pct = Math.max(0, Math.min(100, score * 100));
+      return `
+        <div class="bar-row">
+          <strong>${cls}</strong>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+          <span>${pct.toFixed(1)}%</span>
+        </div>`;
+    })
+    .join("");
+
+  $("topTermsOut").innerHTML = (data.top_terms || [])
+    .slice(0, 8)
+    .map((item) => `<span class="term-pill">${item.term}</span>`)
+    .join("");
+}
+
 async function runPredict() {
   const text = $("docInput").value.trim();
   if (!text) return;
@@ -38,26 +60,7 @@ async function runPredict() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Prediction failed");
-
-    $("predCategory").textContent = data.prediction;
-    $("predConfidence").textContent = `${(data.confidence * 100).toFixed(1)}%`;
-
-    $("scoreBars").innerHTML = Object.entries(data.scores)
-      .map(([cls, score]) => {
-        const pct = Math.max(0, Math.min(100, score * 100));
-        return `
-          <div class="bar-row">
-            <strong>${cls}</strong>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
-            <span>${pct.toFixed(1)}%</span>
-          </div>`;
-      })
-      .join("");
-
-    $("topTermsOut").innerHTML = (data.top_terms || [])
-      .slice(0, 8)
-      .map((item) => `<span class="term-pill">${item.term}</span>`)
-      .join("");
+    renderPredictionResult(data);
   } catch (err) {
     $("predCategory").textContent = "Error";
     $("predConfidence").textContent = "—";
@@ -192,6 +195,7 @@ document.querySelectorAll(".chip[data-preset]").forEach((chip) => {
   chip.addEventListener("click", () => {
     document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
     chip.classList.add("active");
+    $("uploadFileStatus").textContent = "";
     $("docInput").value = PRESETS[chip.dataset.preset] || "";
     runPredict();
   });
@@ -202,11 +206,36 @@ $("predictModel").addEventListener("change", runPredict);
 $("btnRunTests").addEventListener("click", runTests);
 $("btnTune").addEventListener("click", runTuning);
 
-$("txtUpload").addEventListener("change", async (e) => {
+$("docUpload").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  $("docInput").value = await file.text();
-  runPredict();
+  document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+
+  if (file.name.toLowerCase().endsWith(".pdf")) {
+    const statusEl = $("uploadFileStatus");
+    statusEl.textContent = `Reading ${file.name}...`;
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("model", $("predictModel").value);
+    fd.append("vectorizer", "tfidf");
+    fd.append("max_ngram", "1");
+    fd.append("dataset_mode", $("datasetMode").value);
+
+    const res = await fetch("/api/predict", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      statusEl.textContent = data.error || "Failed to read PDF";
+      return;
+    }
+    $("docInput").value = data.extracted_text || "";
+    statusEl.textContent = `Loaded PDF: ${file.name}`;
+    renderPredictionResult(data);
+  } else {
+    $("uploadFileStatus").textContent = `Loaded file: ${file.name}`;
+    $("docInput").value = await file.text();
+    runPredict();
+  }
+  e.target.value = "";
 });
 
 $("datasetMode").addEventListener("change", async () => {

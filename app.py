@@ -28,6 +28,7 @@ from doc_classifier import (
     RANDOM_SEED,
     build_pipeline,
     compare_models,
+    extract_text_from_pdf,
     load_csv_dataset,
     normalize_model_key,
     predict_with_scores,
@@ -130,10 +131,28 @@ def api_predict() -> Any:
     max_ngram = 1
     dataset_mode = "benchmark"
 
+    uploaded_filename: str | None = None
     if request.content_type and "multipart/form-data" in request.content_type:
         uploaded = request.files.get("file")
         if uploaded and uploaded.filename:
-            text = uploaded.read().decode("utf-8", errors="ignore")
+            uploaded_filename = uploaded.filename
+            raw_bytes = uploaded.read()
+            if uploaded.filename.lower().endswith(".pdf"):
+                try:
+                    text = extract_text_from_pdf(raw_bytes)
+                except Exception as exc:
+                    return jsonify({"error": f"Could not read PDF file: {exc}"}), 400
+                if not text.strip():
+                    return (
+                        jsonify(
+                            {
+                                "error": "No selectable text found in this PDF (scanned image PDFs require OCR)."
+                            }
+                        ),
+                        400,
+                    )
+            else:
+                text = raw_bytes.decode("utf-8", errors="ignore")
         else:
             text = request.form.get("text", "")
         model_name = request.form.get("model", "lr")
@@ -149,11 +168,13 @@ def api_predict() -> Any:
         dataset_mode = str(payload.get("dataset_mode", "benchmark"))
 
     if not text.strip():
-        return jsonify({"error": "Please provide document text or upload a .txt file."}), 400
+        return jsonify({"error": "Please provide document text or upload a .txt / .pdf file."}), 400
 
     model_key = normalize_model_key(model_name)
     pipe = get_or_train_pipeline(dataset_mode, model_key, vectorizer, max_ngram)
     result = predict_with_scores(pipe, text)
+    result["extracted_text"] = text
+    result["filename"] = uploaded_filename
     result["model_key"] = model_key
     result["model_name"] = MODEL_REGISTRY[model_key]
     result["vectorizer"] = vectorizer

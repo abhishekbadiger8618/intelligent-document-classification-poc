@@ -56,11 +56,12 @@
 
       <div class="grid-2 mt-12">
         <div class="input-pane">
-          <textarea id="docInput" rows="6" placeholder="Paste any document text here..."></textarea>
+          <textarea id="docInput" rows="6" placeholder="Paste any document text here, or upload a .pdf / .txt file below..."></textarea>
           <div class="action-row">
+            <span id="uploadFileStatus" class="muted" style="margin-right:auto"></span>
             <label class="file-btn">
-              <input type="file" id="txtUpload" accept=".txt,.md,.log" hidden />
-              Upload .txt
+              <input type="file" id="docUpload" accept=".txt,.md,.log,.pdf" hidden />
+              Upload .pdf / .txt
             </label>
             <button id="btnPredict" type="button" class="btn-primary">Classify Text</button>
           </div>

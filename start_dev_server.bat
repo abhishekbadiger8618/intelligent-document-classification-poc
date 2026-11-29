@@ -41,7 +41,7 @@ if not exist ".venv\Scripts\python.exe" (
 set "VENV_PY=.venv\Scripts\python.exe"
 
 REM 3. Ensure dependencies are installed
-"%VENV_PY%" -c "import flask, sklearn, pandas, numpy, nltk, joblib" >nul 2>nul
+"%VENV_PY%" -c "import flask, sklearn, pandas, numpy, nltk, joblib, pypdf" >nul 2>nul
 if errorlevel 1 (
     echo [2/4] Installing dependencies from requirements.txt ...
     "%VENV_PY%" -m pip install --retries 5 --timeout 60 -r requirements.txt
