@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Document Classification System — Demo POC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">AI</div>
+      <div>
+        <h1>Intelligent Document Classification System</h1>
+        <p class="subtitle">
+          Abhishek Siddanna Badiger (23BTCE103) &bull; Alpha Innovation Private Limited &bull;
+          <span class="badge-proto">Educational Prototype</span>
+        </p>
+      </div>
+    </div>
+    <div class="header-status">
+      <span id="liveStatusPill" class="pill-loading">Loading demo...</span>
+      <select id="datasetMode" title="Active dataset">
+        <option value="benchmark" selected>Benchmark Dataset (200 docs)</option>
+        <option value="sample">Smoke Test Dataset (120 docs)</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. LIVE DEMO (AUTO-LOADED) -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>1. Live Document Classifier</h2>
+          <p class="muted">Click any sample document below (or paste your own text) to see instant AI classification.</p>
+        </div>
+        <div class="inline-controls">
+          <select id="predictModel" aria-label="Select model">
+            <option value="lr" selected>Logistic Regression</option>
+            <option value="nb">Multinomial Naive Bayes</option>
+            <option value="svm">Linear SVM</option>
+            <option value="rf">Random Forest</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span class="muted">Try sample:</span>
+        <button type="button" class="chip active" data-preset="invoice">Invoice</button>
+        <button type="button" class="chip" data-preset="resume">Resume</button>
+        <button type="button" class="chip" data-preset="legal">Legal Contract</button>
+        <button type="button" class="chip" data-preset="support">Support Ticket</button>
+        <button type="button" class="chip" data-preset="report">Ops Report</button>
+      </div>
+
+      <div class="grid-2 mt-12">
+        <div class="input-pane">
+          <textarea id="docInput" rows="6" placeholder="Paste any document text here..."></textarea>
+          <div class="action-row">
+            <label class="file-btn">
+              <input type="file" id="txtUpload" accept=".txt,.md,.log" hidden />
+              Upload .txt
+            </label>
+            <button id="btnPredict" type="button" class="btn-primary">Classify Text</button>
+          </div>
+        </div>
+
+        <div class="result-pane">
+          <div class="result-top">
+            <div>
+              <span class="label-small">Predicted Category</span>
+              <div class="big-pred" id="predCategory">...</div>
+            </div>
+            <div>
+              <span class="label-small">Confidence</span>
+              <div class="big-conf" id="predConfidence">—</div>
+            </div>
+          </div>
+
+          <div id="scoreBars" class="score-bars"></div>
+
+          <div class="trace-mini">
+            <span class="label-small">Key Extracted Words (TF-IDF)</span>
+            <div id="topTermsOut" class="token-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MODEL COMPARISON (AUTO-LOADED) -->
+    <section class="card mt-18">
+      <div class="section-header">
+        <div>
+          <h2>2. Model Accuracy Comparison</h2>
+          <p class="muted" id="compareSubtitle">Evaluating 4 supervised ML algorithms on a stratified 75% / 25% split (seed = 42).</p>
+        </div>
+        <button id="btnExportCsv" type="button" class="btn-secondary">Download CSV</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table id="compareTable">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1-Score</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="compareChart" class="chart-box"></div>
+      </div>
+
+      <details class="details-box mt-12">
+        <summary>Inspect Confusion Matrix &amp; 3-Fold GridSearchCV Tuning</summary>
+        <div class="grid-2 mt-12">
+          <div>
+            <div class="section-header">
+              <strong>Confusion Matrix</strong>
+              <select id="cmModelSelect"></select>
+            </div>
+            <div id="confusionMatrixBox" class="mt-8"></div>
+          </div>
+          <div>
+            <div class="section-header">
+              <strong>Hyperparameter Tuning (Logistic Regression)</strong>
+              <button id="btnTune" type="button" class="btn-secondary">Run Tuning</button>
+            </div>
+            <div id="tuneOutput" class="muted mt-8">Click "Run Tuning" to evaluate C &isin; {0.1, 1, 5, 10} and unigrams/bigrams with 3-fold CV.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 3. AUTOMATED VERIFICATION (AUTO-LOADED) -->
+    <section class="card mt-18">
+      <div class="section-header">
+        <div>
+          <h2>3. Automated Verification (8 Unit Tests &amp; Smoke Check)</h2>
+          <p class="muted">Automatically verified against Table 2.4 of the internship report.</p>
+        </div>
+        <button id="btnRunTests" type="button" class="btn-secondary">Re-run Tests</button>
+      </div>
+
+      <div id="testSummaryBanner" class="banner ok">Running unit tests...</div>
+
+      <details class="details-box mt-12">
+        <summary>View All 8 Unit Test Cases &amp; CLI Smoke Output</summary>
+        <div class="table-wrap mt-12">
+          <table id="testsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Test Case</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <pre id="smokeTestOut" class="console-pre mt-12"></pre>
+      </details>
+    </section>
+
+    <footer class="footer-note">
+      Garden City University &bull; Guide: Nosina Moses (Head of Operations, Alpha Innovation Pvt. Ltd.) &bull; Educational Prototype Only
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
