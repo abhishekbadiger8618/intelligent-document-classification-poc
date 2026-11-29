@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+models/*.joblib
+.DS_Store
+Thumbs.db
